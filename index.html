@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Арт-Поле</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Unbounded:wght@500;700&display=swap">
+<style>
+/* Layout: светлая витрина. Шапка, герой с поиском, каталог с фильтрами слева, затем «как это работает», калькулятор художника, сравнение и блок для жюри. */
+:root {
+  --bg: #f4f7fd;
+  --surface: #ffffff;
+  --ink: #14224a;
+  --muted: #5c6786;
+  --line: #dde4f3;
+  --blue: #2748c9;
+  --blue-soft: #e7edfd;
+  --coral: #ff6b57;
+  --coral-soft: #ffe9e5;
+  --mint: #148a6a;
+  --mint-soft: #def5ec;
+  --sun: #f4b400;
+  --f-display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --f-body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.5; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--blue); }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.wrap { max-width: 1160px; margin: 0 auto; padding-inline: 20px; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 700; letter-spacing: -.01em; margin: 0; text-wrap: balance; }
+h2 { font-size: clamp(24px, 3.4vw, 36px); line-height: 1.15; }
+h3 { font-size: 17px; line-height: 1.25; }
+.eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); }
+.sec { padding-block: 56px; }
+.sec-head { display: grid; gap: 8px; margin-bottom: 24px; max-width: 680px; }
+.sec-head p { margin: 0; color: var(--muted); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 12px; background: var(--blue); color: #fff; padding: 12px 20px; font-weight: 800; text-decoration: none; }
+.btn:hover { background: #1d3bb0; }
+.btn.alt { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.btn.alt:hover { border-color: var(--blue); background: var(--surface); }
+.btn.coral { background: var(--coral); } .btn.coral:hover { background: #ee5540; }
+.btn.sm { padding: 8px 14px; font-size: 14px; }
+.btn[disabled] { opacity: .45; cursor: default; }
+
+/* Шапка */
+header.top { position: sticky; top: 0; z-index: 20; background: rgba(244,247,253,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+header.top .wrap { display: flex; align-items: center; gap: 22px; height: 64px; }
+.logo { font-family: var(--f-display); font-weight: 700; font-size: 20px; color: var(--ink); text-decoration: none; display: flex; align-items: center; gap: 10px; margin-right: auto; }
+.logo i { width: 26px; height: 26px; border-radius: 8px; background: var(--blue); display: inline-block; position: relative; }
+.logo i::after { content: ""; position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--coral); right: -3px; top: -3px; border: 2px solid var(--bg); }
+nav.main { display: flex; gap: 20px; }
+nav.main a { color: var(--ink); text-decoration: none; font-weight: 700; font-size: 15px; }
+nav.main a:hover { color: var(--blue); }
+@media (max-width: 760px) { nav.main { display: none; } }
+
+/* Демо-плашка */
+.demo { background: var(--blue-soft); color: var(--ink); font-size: 14px; padding: 8px 0; }
+.demo .wrap { display: flex; gap: 8px; align-items: center; }
+.demo b { color: var(--blue); }
+
+/* Герой */
+.hero { padding-block: 44px 28px; }
+.hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; gap: 36px; align-items: center; }
+.hero h1 { font-size: clamp(32px, 5.2vw, 56px); line-height: 1.05; }
+.hero h1 em { font-style: normal; color: var(--blue); }
+.hero p.lead { font-size: 18px; color: var(--muted); max-width: 52ch; margin: 16px 0 22px; }
+.search { display: flex; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 8px; box-shadow: 0 8px 30px rgba(39,72,201,.08); max-width: 560px; }
+.search input { flex: 1; min-width: 0; border: 0; background: none; padding: 8px 10px; outline: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 700; }
+.chip:hover { border-color: var(--blue); }
+.chip[aria-pressed="true"] { background: var(--blue); color: #fff; border-color: var(--blue); }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 22px; color: var(--muted); font-size: 14px; font-weight: 700; }
+.facts span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--mint); margin-right: 8px; }
+.hero .wrap > * { min-width: 0; }
+.collage { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; gap: 12px; }
+.collage .art { border-radius: 18px; overflow: hidden; box-shadow: 0 10px 30px rgba(20,34,74,.12); aspect-ratio: 4/3; }
+.collage .art:nth-child(1) { grid-row: span 2; aspect-ratio: auto; }
+@media (max-width: 860px) { .hero .wrap { grid-template-columns: minmax(0,1fr); } .collage { max-height: 300px; } }
+
+.art { position: relative; background: var(--blue-soft); }
+.art svg, .art img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.art img { object-fit: cover; opacity: 0; transition: opacity .25s; }
+.art img.on { opacity: 1; }
+
+/* Каталог */
+.cat { display: grid; grid-template-columns: 270px 1fr; gap: 24px; align-items: start; }
+.filters { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px; display: grid; gap: 16px; position: sticky; top: 80px; }
+.filters label, .filters .lab { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 6px; }
+.filters select, .filters input[type=search] { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; background: var(--surface); }
+.filters input[type=range] { width: 100%; accent-color: var(--blue); }
+.filters .val { font-weight: 800; font-size: 15px; }
+.styles { display: flex; flex-wrap: wrap; gap: 6px; }
+.styles .chip { font-size: 13px; padding: 5px 11px; }
+.reset { background: none; border: 0; color: var(--blue); font-weight: 800; padding: 0; text-align: left; }
+.count { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; color: var(--muted); font-weight: 700; flex-wrap: wrap; gap: 8px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; cursor: pointer; transition: transform .15s, box-shadow .15s; text-align: left; padding: 0; }
+.card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(20,34,74,.12); }
+.card .art { aspect-ratio: 4/3; }
+.card .cb { padding: 12px 14px 14px; display: grid; gap: 6px; }
+.card .nm { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-weight: 800; }
+.rate { font-size: 14px; font-weight: 800; white-space: nowrap; } .rate::before { content: "★ "; color: var(--sun); }
+.rate small { color: var(--muted); font-weight: 500; }
+.tag { display: inline-block; background: var(--blue-soft); color: var(--blue); font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; width: fit-content; }
+.meta { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
+.meta b { color: var(--ink); }
+.boost { position: absolute; z-index: 2; left: 10px; top: 10px; background: var(--coral); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; }
+.empty { grid-column: 1 / -1; border: 2px dashed var(--line); border-radius: 18px; padding: 40px 20px; text-align: center; color: var(--muted); }
+@media (max-width: 860px) { .cat { grid-template-columns: 1fr; } .filters { position: static; } }
+
+/* Как это работает */
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; counter-reset: s; }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px; display: grid; gap: 8px; align-content: start; counter-increment: s; }
+.step::before { content: counter(s); width: 34px; height: 34px; border-radius: 10px; background: var(--blue-soft); color: var(--blue); font-family: var(--f-display); display: grid; place-items: center; font-weight: 700; }
+.step p { margin: 0; color: var(--muted); font-size: 15px; }
+
+/* Для художников */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+@media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 22px; display: grid; gap: 14px; min-width: 0; }
+.panel input[type=number] { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 18px; font-weight: 800; }
+.cmp { display: grid; gap: 8px; }
+.cmp .r { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--bg); font-weight: 700; flex-wrap: wrap; }
+.cmp .r.us { background: var(--mint-soft); }
+.cmp .r span:last-child { font-family: var(--f-display); font-size: 18px; }
+.cmp .r small { color: var(--muted); font-weight: 600; display: block; }
+.gain { font-weight: 800; color: var(--mint); }
+form.f { display: grid; gap: 10px; }
+form.f label { font-size: 13px; font-weight: 800; color: var(--muted); display: grid; gap: 4px; }
+form.f input, form.f select, form.f textarea { border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; background: var(--surface); width: 100%; }
+
+/* Таблица */
+.tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 15px; }
+th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); background: var(--bg); }
+tr:last-child td { border-bottom: 0; }
+tr.us td { background: var(--mint-soft); font-weight: 800; }
+
+/* Для жюри */
+.nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.num { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; }
+.num b { display: block; font-family: var(--f-display); font-size: 26px; line-height: 1.15; color: var(--blue); font-variant-numeric: tabular-nums; }
+.num span { color: var(--muted); font-size: 14px; }
+.swot { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 14px; }
+.swot > div { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; }
+.swot h3 { margin-bottom: 8px; font-size: 15px; }
+.swot ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 15px; display: grid; gap: 4px; }
+footer { border-top: 1px solid var(--line); padding-block: 26px; color: var(--muted); font-size: 14px; }
+
+/* Окно заказа */
+.ov { position: fixed; inset: 0; z-index: 50; background: rgba(20,34,74,.45); display: grid; place-items: center; padding: 16px; overflow: auto; }
+.ov[hidden] { display: none; }
+.dlg { background: var(--surface); border-radius: 22px; width: min(720px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: 22px; position: relative; display: grid; gap: 16px; }
+.x { position: absolute; right: 12px; top: 12px; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font-size: 18px; }
+.prof { display: grid; grid-template-columns: 220px 1fr; gap: 18px; padding-right: 36px; }
+.prof .art { aspect-ratio: 1; border-radius: 16px; overflow: hidden; }
+@media (max-width: 600px) { .prof { grid-template-columns: 1fr; } }
+.port { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.port .art { aspect-ratio: 4/3; border-radius: 12px; overflow: hidden; }
+.svc { display: grid; gap: 8px; }
+.svc label { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer; font-weight: 700; }
+.svc label:has(input:checked) { border-color: var(--blue); background: var(--blue-soft); }
+.svc small { display: block; color: var(--muted); font-weight: 500; }
+.rev { font-size: 14px; color: var(--muted); display: grid; gap: 6px; }
+.rev q { color: var(--ink); }
+.tl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.tl div { font-size: 12px; font-weight: 800; color: var(--muted); border-top: 4px solid var(--line); padding-top: 6px; }
+.tl div.on { border-color: var(--blue); color: var(--ink); } .tl div.ok { border-color: var(--mint); color: var(--ink); }
+.bill { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.bill div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.bill div:last-child { border-bottom: 0; }
+.bill .t { background: var(--bg); font-weight: 800; }
+.note { background: var(--mint-soft); border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 700; }
+.note.warn { background: var(--coral-soft); }
+.stars { display: flex; gap: 4px; }
+.stars button { border: 0; background: none; font-size: 30px; color: var(--line); padding: 0; line-height: 1; }
+.stars button.on { color: var(--sun); }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+textarea { resize: vertical; min-height: 70px; }
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 12px; font-weight: 700; z-index: 60; max-width: calc(100% - 32px); }
+.toast[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#top"><i></i>Арт-Поле</a>
+    <nav class="main" aria-label="Разделы">
+      <a href="#catalog">Каталог</a><a href="#how">Как это работает</a><a href="#artists">Художникам</a><a href="#about">О проекте</a>
+    </nav>
+    <a class="btn sm" href="#artists">Стать художником</a>
+  </div>
+</header>
+<div class="demo"><div class="wrap"><b>Демо-версия.</b> Художники, цены и отзывы вымышленные, деньги не списываются. Так будет выглядеть первая версия сайта.</div></div>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Маркетплейс цифрового арта</p>
+      <h1>Найди художника и <em>заплати безопасно</em></h1>
+      <p class="lead">Каталог с умными фильтрами, деньги замораживаются до сдачи работы, выплаты идут на карты РФ. Комиссия художника всего 7%.</p>
+      <form class="search" id="hs" role="search">
+        <input id="hq" type="search" placeholder="Например: маскот для кофейни" aria-label="Поиск художника или стиля">
+        <button class="btn" type="submit">Найти</button>
+      </form>
+      <div class="chips" id="hchips" aria-label="Популярные стили"></div>
+      <div class="facts"><span>Безопасная сделка</span><span>Вывод на карты РФ</span><span>Ручная модерация портфолио</span></div>
+    </div>
+    <div class="collage" id="collage" aria-hidden="true"></div>
+  </div>
+</section>
+
+<section class="sec" id="catalog" style="padding-top:28px">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">Каталог</p><h2>Выбери стиль, бюджет и срок</h2></div>
+    <div class="cat">
+      <aside class="filters" aria-label="Фильтры">
+        <div><label for="fq">Поиск</label><input id="fq" type="search" placeholder="Имя или стиль"></div>
+        <div><span class="lab">Стиль</span><div class="styles" id="fstyles"></div></div>
+        <div><label for="fp">Бюджет до: <span class="val" id="fpv"></span></label><input id="fp" type="range" min="500" max="15000" step="500" value="15000"></div>
+        <div><label for="fd">Срок</label>
+          <select id="fd"><option value="99">Любой</option><option value="3">До 3 дней</option><option value="7">До 7 дней</option><option value="14">До 14 дней</option></select></div>
+        <div><label for="fr">Рейтинг</label>
+          <select id="fr"><option value="0">Любой</option><option value="4.5">От 4,5</option><option value="4.8">От 4,8</option></select></div>
+        <div><label for="fs">Сортировка</label>
+          <select id="fs"><option value="rec">Рекомендуемые</option><option value="pa">Сначала дешевле</option><option value="pd">Сначала дороже</option><option value="rt">По рейтингу</option></select></div>
+        <button class="reset" id="freset" type="button">Сбросить фильтры</button>
+      </aside>
+      <div>
+        <div class="count"><span id="cnt"></span><span>Нажми на карточку, чтобы посмотреть профиль и заказать</span></div>
+        <div class="grid" id="grid"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="how" style="background:var(--surface);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">Как это работает</p><h2>Четыре шага, деньги в безопасности</h2><p>Попробуй сам: открой любого художника в каталоге и нажми «Заказать». Сделка пройдёт все этапы в демо-режиме.</p></div>
+    <div class="steps">
+      <div class="step"><h3>Регистрация и модерация</h3><p>Художник загружает портфолио, мы вручную проверяем качество работ.</p></div>
+      <div class="step"><h3>Выбор в каталоге</h3><p>Заказчик фильтрует по стилю, цене, срокам и рейтингу.</p></div>
+      <div class="step"><h3>Оплата замораживается</h3><p>Деньги лежат на безопасном счёте, пока работа не сдана.</p></div>
+      <div class="step"><h3>Сдача и выплата</h3><p>Заказчик принимает работу, платформа переводит деньги художнику на карту РФ.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="artists">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">Художникам</p><h2>Сколько вы заработаете с заказа</h2><p>Посчитай, сколько останется у тебя после комиссии. Заказчик платит сервисный сбор 3% сверх цены, он не вычитается из твоих денег.</p></div>
+    <div class="two">
+      <div class="panel">
+        <div><label class="lab" for="cp" style="font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Цена заказа, ₽</label><input id="cp" type="number" min="100" max="200000" step="100" value="5000"></div>
+        <div class="cmp" id="cmp"></div>
+        <p class="gain" id="gain"></p>
+      </div>
+      <div class="panel">
+        <h3>Подать заявку на модерацию</h3>
+        <p style="margin:0;color:var(--muted);font-size:15px">Первым 30 художникам мы дарим бесплатный пакет бустов (продвижение профиля в каталоге).</p>
+        <form class="f" id="reg">
+          <label>Имя или ник<input id="rn" required maxlength="30" placeholder="Например, Мирай"></label>
+          <label>Стиль<select id="rs"></select></label>
+          <label>Ссылка на портфолио<input id="rl" required placeholder="vk.com/ваш_профиль"></label>
+          <button class="btn coral" type="submit">Отправить заявку</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="background:var(--surface);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">Конкуренты</p><h2>Чем мы отличаемся</h2></div>
+    <div class="tw"><table>
+      <thead><tr><th>Платформа</th><th>Комиссия</th><th>Удобство и визуал</th><th>Безопасность сделки</th><th>Работа в РФ и СНГ</th></tr></thead>
+      <tbody>
+        <tr><td>DeviantArt</td><td>Высокая</td><td>Огромное сообщество, сложный поиск заказов</td><td>Нет защиты оплаты</td><td>Нет вывода на российские карты</td></tr>
+        <tr><td>Fiverr / Upwork</td><td>До 20%</td><td>Перегруженный интерфейс</td><td>Система эскроу</td><td>Блокировка аккаунтов из РФ</td></tr>
+        <tr><td>Boosty</td><td>Высокая (за вывод)</td><td>Удобный интерфейс, нет каталога заказов и фильтров</td><td>Эскроу не предусмотрен для разовой сделки</td><td>Доступен в РФ</td></tr>
+        <tr><td>VK, соцсети</td><td>Нет комиссии</td><td>Стихийный поиск, нет каталога</td><td>Высокие риски мошенничества</td><td>Доступны в РФ</td></tr>
+        <tr><td>Kwork</td><td>До 20%</td><td>Высокая конкуренция среди смежных специальностей</td><td>Система эскроу</td><td>Доступен в РФ</td></tr>
+        <tr class="us"><td>Арт-Поле</td><td>7% с художника + 3% с заказчика</td><td>Удобный интерфейс, система фильтров и каталогов</td><td>Сделка на основе эскроу и система рейтингов</td><td>Доступен в РФ, интеграция с картами РФ</td></tr>
+      </tbody></table></div>
+  </div>
+</section>
+
+<section class="sec" id="about">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">О проекте</p><h2>Бизнес-модель в цифрах</h2>
+      <p>Площадка зарабатывает на комиссии 7%, сервисном сборе 3% и платном продвижении профилей (бусты от 149 до 799 ₽).</p></div>
+    <div class="nums">
+      <div class="num"><b>12 млрд ₽</b><span>TAM: 40 000 художников × 5 заказов в месяц × 5 000 ₽ × 12 месяцев</span></div>
+      <div class="num"><b>2,4 млрд ₽</b><span>SAM: 20% рынка, где оплата идёт онлайн через площадки</span></div>
+      <div class="num"><b>577 200 ₽</b><span>SOM: выручка первого года при 70 художниках и обороте 5,55 млн ₽</span></div>
+      <div class="num"><b>37 000 ₽</b><span>стартовые вложения в MVP; расходы первого года 65 000 ₽</span></div>
+      <div class="num"><b>273 000 ₽</b><span>чистая прибыль за год; плюс с 4-го месяца; NPV 228 000 ₽ при ставке 20%</span></div>
+      <div class="num"><b>30 художников</b><span>цель первого этапа: тестовые сделки и обратная связь</span></div>
+    </div>
+    <div class="swot">
+      <div><h3>Сильные стороны</h3><ul><li>Адаптация под РФ: карты, русский язык</li><li>Комиссия 7% вместо 15–20%</li><li>Эскроу и рейтинги против мошенников</li><li>Фильтры по стилю, цене и срокам</li></ul></div>
+      <div><h3>Слабые стороны</h3><ul><li>Нет узнаваемости и доверия на старте</li><li>Нужно набрать обе аудитории сразу</li><li>Зависимость от конструктора сайта</li><li>Ручная модерация и арбитраж</li></ul></div>
+      <div><h3>Возможности</h3><ul><li>Уход зарубежных площадок освободил нишу</li><li>Рост рынка цифрового искусства</li><li>Коллаборации с комьюнити</li><li>Масштабирование на СНГ</li></ul></div>
+      <div><h3>Угрозы</h3><ul><li>Привычка людей к соцсетям</li><li>Технические сбои и взлом</li><li>Работа «вне площадки» без комиссии</li><li>Снижение покупательской способности</li></ul></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">Арт-Поле, школьный бизнес-проект. Автор: Донирова Дарья Баторовна, 10 «Ф» класс. Научный руководитель: Петелин Владимир Александрович. ГБОУ Школа № 1788, Москва, 2026.</div></footer>
+
+<div class="ov" id="ov" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dt"><button class="x" id="xx" aria-label="Закрыть">✕</button><div id="dc"></div></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function () {
+'use strict';
+/* ---------- Данные (демо) ---------- */
+var STYLES = ['Аниме', 'Пиксель-арт', 'Маскот бренда', 'Персонаж для игры', 'Стикеры', 'Портрет'];
+var SVC = {
+  'Аниме': ['Портрет-бюст', 'Персонаж по пояс', 'Полный рост с фоном'],
+  'Пиксель-арт': ['Аватар 64×64', 'Персонаж с анимацией', 'Сцена-локация'],
+  'Маскот бренда': ['Эскиз маскота', 'Маскот в трёх позах', 'Маскот и гайдлайн'],
+  'Персонаж для игры': ['Концепт персонажа', 'Лист персонажа (3 вида)', 'Персонаж и набор эмоций'],
+  'Стикеры': ['Пак из 6 стикеров', 'Пак из 12 стикеров', 'Пак из 24 стикеров'],
+  'Портрет': ['Портрет-бюст', 'Портрет с фоном', 'Парный портрет']
+};
+var RAW = [
+  [1, 'Мирай', 'Аниме', 2500, 5, 4.9, 48, 1, 'Рисую аниме-портреты и персонажей для аватарок и стримов.'],
+  [2, 'Pixel Лис', 'Пиксель-арт', 1500, 3, 4.8, 31, 0, 'Пиксельные аватары и спрайты для игр и каналов.'],
+  [3, 'Тоша', 'Маскот бренда', 6000, 10, 4.9, 22, 0, 'Маскоты для кофеен, магазинов и стартапов.'],
+  [4, 'Нора К.', 'Персонаж для игры', 8000, 14, 4.7, 17, 0, 'Концепты героев для настольных и мобильных игр.'],
+  [5, 'Сакура_89', 'Стикеры', 800, 2, 4.6, 64, 0, 'Наборы стикеров для мессенджеров, быстро и мило.'],
+  [6, 'Дарина', 'Портрет', 3500, 7, 4.8, 39, 1, 'Цифровые портреты в мягком цветном стиле.'],
+  [7, 'Gleb.draw', 'Маскот бренда', 4500, 6, 4.5, 12, 0, 'Простые запоминающиеся маскоты и логотипы-персонажи.'],
+  [8, 'Умка', 'Стикеры', 1200, 3, 4.9, 57, 0, 'Стикерпаки с эмоциями для блогеров и сообществ.'],
+  [9, 'Вика Н.', 'Аниме', 3000, 5, 4.7, 26, 0, 'Аниме-арт для обложек, подарков и ролевых игр.'],
+  [10, 'Rex Pixel', 'Пиксель-арт', 2200, 4, 4.4, 9, 0, 'Пиксель-арт для инди-игр и интерфейсов.'],
+  [11, 'Алиса Ф.', 'Персонаж для игры', 12000, 21, 5.0, 8, 0, 'Детальные персонажи и листы для игровых студий.'],
+  [12, 'Мэй', 'Портрет', 2000, 4, 4.6, 33, 0, 'Быстрые цифровые портреты в подарок.']
+];
+var REVS = [['Игорь', 'Всё сдали в срок, сделка прошла без нервов.'], ['Катя', 'Понравилась коммуникация, правки внесли быстро.'],
+  ['Станислав', 'Нашёл нужный стиль за пять минут через фильтры.'], ['Ольга', 'Деньги вернулись бы, если что. С эскроу спокойнее.']];
+var A = RAW.map(function (r) {
+  var p = r[3], d = r[4];
+  var s = SVC[r[2]];
+  return { id: r[0], name: r[1], style: r[2], price: p, days: d, rate: r[5], n: r[6], boost: !!r[7], bio: r[8],
+    svc: [{ n: s[0], p: p, d: d }, { n: s[1], p: Math.round(p * 1.7 / 100) * 100, d: Math.ceil(d * 1.5) }, { n: s[2], p: Math.round(p * 2.6 / 100) * 100, d: d * 2 }],
+    rev: [REVS[r[0] % 4], REVS[(r[0] + 1) % 4]] };
+});
+
+/* ---------- Генеративные картинки ---------- */
+function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hsl(h, s, l) { return 'hsl(' + Math.round(((h % 360) + 360) % 360) + ',' + s + '%,' + l + '%)'; }
+var uid = 0;
+function art(seed, style) {
+  var r = rng(seed * 7919 + 13), h = r() * 360, id = 'g' + (uid++), o = '', i;
+  var bg1 = hsl(h, 80, 90), bg2 = hsl(h + 45, 85, 80), c1 = hsl(h + 180, 55, 48), c2 = hsl(h + 30, 70, 62), c3 = hsl(h + 300, 60, 40);
+  var head = '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + bg1 + '"/><stop offset="1" stop-color="' + bg2 + '"/></linearGradient></defs>';
+  var bg = '<rect width="400" height="300" fill="url(#' + id + ')"/>';
+  if (style === 'Аниме') {
+    var hair = hsl(h + 220, 60, 28 + r() * 15), eye = hsl(h + 90, 70, 45), outfit = hsl(h + 150, 55, 50);
+    o = bg + '<path d="M95 300 Q200 205 305 300Z" fill="' + outfit + '"/><rect x="185" y="190" width="30" height="40" fill="#f2cdb6"/>' +
+      '<ellipse cx="200" cy="135" rx="78" ry="88" fill="' + hair + '"/><ellipse cx="200" cy="150" rx="52" ry="60" fill="#f8dcc8"/>' +
+      '<path d="M146 140 Q150 70 200 66 Q252 70 254 140 Q232 108 202 114 Q170 106 146 140Z" fill="' + hair + '"/>' +
+      '<path d="M146 140 Q140 190 150 215 L160 150Z M254 140 Q260 190 250 215 L240 150Z" fill="' + hair + '"/>' +
+      '<g><ellipse cx="177" cy="158" rx="11" ry="14" fill="#fff"/><ellipse cx="223" cy="158" rx="11" ry="14" fill="#fff"/>' +
+      '<circle cx="177" cy="160" r="8" fill="' + eye + '"/><circle cx="223" cy="160" r="8" fill="' + eye + '"/><circle cx="174" cy="155" r="3" fill="#fff"/><circle cx="220" cy="155" r="3" fill="#fff"/></g>' +
+      '<path d="M190 188 Q200 196 210 188" stroke="#c4574c" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="165" cy="180" rx="9" ry="5" fill="#ff9e9e" opacity=".55"/><ellipse cx="235" cy="180" rx="9" ry="5" fill="#ff9e9e" opacity=".55"/>';
+    for (i = 0; i < 6; i++) o += '<path d="M' + (20 + r() * 360) + ' ' + (20 + r() * 120) + ' l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z" fill="#fff" opacity=".85"/>';
+  } else if (style === 'Пиксель-арт') {
+    var sk = [hsl(h, 70, 78), hsl(h + 15, 70, 72), hsl(h + 30, 70, 66), hsl(h + 45, 70, 60)];
+    o = '<g shape-rendering="crispEdges">';
+    for (i = 0; i < 4; i++) o += '<rect x="0" y="' + (i * 50) + '" width="400" height="50" fill="' + sk[i] + '"/>';
+    o += '<rect y="230" width="400" height="70" fill="' + hsl(h + 120, 45, 38) + '"/><rect y="230" width="400" height="10" fill="' + hsl(h + 120, 50, 52) + '"/>';
+    for (i = 0; i < 10; i++) o += '<rect x="' + (Math.floor(r() * 38) * 10) + '" y="' + (Math.floor(r() * 8) * 10 + 10) + '" width="10" height="10" fill="#fff" opacity=".85"/>';
+    var col = hsl(h + 200, 60, 38), col2 = hsl(h + 20, 80, 58), cell = 14, ox = 200 - cell * 4.5, oy = 232 - cell * 9, row, cx;
+    for (row = 0; row < 9; row++) for (cx = 0; cx < 5; cx++) {
+      if (r() > .52 || (row > 6 && cx < 2) || (row === 2 && cx === 2)) {
+        var f = (row === 2 || row === 3) && cx > 0 ? col2 : col;
+        o += '<rect x="' + (ox + cx * cell) + '" y="' + (oy + row * cell) + '" width="' + cell + '" height="' + cell + '" fill="' + f + '"/><rect x="' + (ox + (8 - cx) * cell) + '" y="' + (oy + row * cell) + '" width="' + cell + '" height="' + cell + '" fill="' + f + '"/>';
+      }
+    }
+    o += '<rect x="' + (ox + 2 * cell) + '" y="' + (oy + 2 * cell) + '" width="' + cell + '" height="' + cell + '" fill="#fff"/><rect x="' + (ox + 6 * cell) + '" y="' + (oy + 2 * cell) + '" width="' + cell + '" height="' + cell + '" fill="#fff"/></g>';
+    o = '<rect width="400" height="300" fill="#fff"/>' + o;
+  } else if (style === 'Маскот бренда') {
+    var body = hsl(h + 20, 78, 62), belly = hsl(h + 20, 80, 88), dark = '#1d2447';
+    o = '<rect width="400" height="300" fill="' + bg1 + '"/><circle cx="200" cy="150" r="140" fill="' + bg2 + '" opacity=".6"/>' +
+      '<circle cx="136" cy="88" r="30" fill="' + body + '"/><circle cx="264" cy="88" r="30" fill="' + body + '"/><circle cx="136" cy="88" r="16" fill="' + belly + '"/><circle cx="264" cy="88" r="16" fill="' + belly + '"/>' +
+      '<ellipse cx="200" cy="170" rx="92" ry="95" fill="' + body + '"/><ellipse cx="200" cy="198" rx="58" ry="58" fill="' + belly + '"/>' +
+      '<circle cx="168" cy="146" r="11" fill="' + dark + '"/><circle cx="232" cy="146" r="11" fill="' + dark + '"/><circle cx="165" cy="142" r="4" fill="#fff"/><circle cx="229" cy="142" r="4" fill="#fff"/>' +
+      '<ellipse cx="200" cy="170" rx="12" ry="8" fill="' + dark + '"/><path d="M180 184 Q200 204 220 184" stroke="' + dark + '" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="150" cy="174" rx="12" ry="7" fill="#ff8fa0" opacity=".6"/><ellipse cx="250" cy="174" rx="12" ry="7" fill="#ff8fa0" opacity=".6"/>' +
+      '<path d="M150 252 L200 230 L250 252 L200 270Z" fill="' + c3 + '"/><circle cx="200" cy="248" r="8" fill="' + c2 + '"/>';
+  } else if (style === 'Персонаж для игры') {
+    o = '<rect width="400" height="300" fill="' + hsl(h + 240, 45, 22) + '"/><rect width="400" height="300" fill="url(#' + id + ')" opacity=".28"/>' +
+      '<circle cx="' + (80 + r() * 240) + '" cy="70" r="30" fill="#ffe9a8"/>' +
+      '<path d="M0 230 L90 130 L160 210 L250 110 L340 220 L400 170 L400 300 L0 300Z" fill="' + hsl(h + 240, 40, 30) + '"/><path d="M0 260 L120 190 L210 250 L320 180 L400 240 L400 300 L0 300Z" fill="' + hsl(h + 240, 40, 16) + '"/>' +
+      '<path d="M150 150 Q200 120 250 150 L270 270 L130 270Z" fill="' + c3 + '"/><rect x="172" y="150" width="56" height="86" rx="8" fill="' + c1 + '"/>' +
+      '<circle cx="200" cy="124" r="24" fill="#f6d4be"/><path d="M174 122 Q200 80 226 122 L226 112 Q200 90 174 112Z" fill="#cfd5e6"/><rect x="195" y="96" width="10" height="24" fill="#cfd5e6"/>' +
+      '<rect x="262" y="120" width="8" height="130" fill="#e8ecf7"/><rect x="250" y="190" width="32" height="8" fill="' + c2 + '"/><circle cx="266" cy="116" r="14" fill="' + c2 + '" opacity=".45"/>' +
+      '<circle cx="158" cy="200" r="26" fill="' + c2 + '"/><circle cx="158" cy="200" r="12" fill="' + c3 + '"/>';
+  } else if (style === 'Стикеры') {
+    var fc = hsl(h + 40, 85, 70);
+    o = '<rect width="400" height="300" fill="#f1f3fa"/>' +
+      '<circle cx="204" cy="158" r="104" fill="#c9d0e6"/><circle cx="200" cy="150" r="104" fill="#fff"/><circle cx="200" cy="150" r="88" fill="' + fc + '"/>' +
+      '<ellipse cx="168" cy="140" rx="9" ry="13" fill="#2a2147"/><ellipse cx="232" cy="140" rx="9" ry="13" fill="#2a2147"/><circle cx="165" cy="134" r="3.5" fill="#fff"/><circle cx="229" cy="134" r="3.5" fill="#fff"/>' +
+      '<path d="M182 172 Q191 184 200 172 Q209 184 218 172" stroke="#2a2147" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="148" cy="164" rx="13" ry="8" fill="#ff7d9a" opacity=".6"/><ellipse cx="252" cy="164" rx="13" ry="8" fill="#ff7d9a" opacity=".6"/>';
+    for (i = 0; i < 5; i++) o += '<path d="M' + (30 + r() * 340) + ' ' + (30 + r() * 240) + ' l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6z" fill="' + hsl(h + i * 70, 85, 62) + '"/>';
+  } else {
+    var skin = '#f1cdb5', hr = hsl(h + 210, 45, 22 + r() * 12), sh = hsl(h + 100, 50, 52);
+    o = '<rect width="400" height="300" fill="' + bg1 + '"/><rect x="200" width="200" height="300" fill="' + bg2 + '"/>' +
+      '<path d="M80 300 Q200 190 320 300Z" fill="' + sh + '"/><rect x="180" y="180" width="40" height="46" fill="#e2b79b"/>' +
+      '<ellipse cx="200" cy="140" rx="56" ry="68" fill="' + skin + '"/><path d="M200 72 Q256 76 256 140 Q256 190 200 208Z" fill="#e8c0a6" opacity=".6"/>' +
+      '<path d="M142 140 Q140 66 200 62 Q262 66 258 140 Q240 96 200 100 Q160 96 142 140Z" fill="' + hr + '"/>' +
+      '<ellipse cx="178" cy="148" rx="7" ry="5" fill="#2a2147"/><ellipse cx="222" cy="148" rx="7" ry="5" fill="#2a2147"/><path d="M188 180 Q200 188 212 180" stroke="#b5574f" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="' + (40 + r() * 40) + '" cy="60" r="18" fill="' + c2 + '" opacity=".7"/><circle cx="' + (320 + r() * 50) + '" cy="230" r="26" fill="' + c1 + '" opacity=".35"/>';
+  }
+  return head + o + '</svg>';
+}
+function artBox(a, file, cls) {
+  return '<div class="art ' + (cls || '') + '">' + art(a.id * 3 + (file ? 0 : 1), a.style) + (file ? '<img src="' + a.id + '.jpg" alt="" data-ld>' : '') + '</div>';
+}
+function bindImgs(root) {
+  root.querySelectorAll('img[data-ld]').forEach(function (im) {
+    im.removeAttribute('data-ld');
+    var ok = function () { if (im.naturalWidth > 0) im.classList.add('on'); };
+    im.addEventListener('load', ok); im.addEventListener('error', function () { im.remove(); });
+    if (im.complete) ok();
+  });
+}
+
+/* ---------- Утилиты ---------- */
+var $ = function (id) { return document.getElementById(id); };
+function fm(n) { return Math.round(n).toLocaleString('ru-RU') + ' ₽'; }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function rt(x) { return x.toFixed(1).replace('.', ','); }
+var tt; function toast(m) { var t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(function () { t.hidden = true; }, 3200); }
+
+/* ---------- Герой ---------- */
+$('collage').innerHTML = '<div class="art">' + art(31, 'Аниме') + '</div><div class="art">' + art(14, 'Маскот бренда') + '</div><div class="art">' + art(22, 'Пиксель-арт') + '</div>';
+
+/* ---------- Каталог ---------- */
+var F = { q: '', styles: [], price: 15000, days: 99, rate: 0, sort: 'rec' };
+function chipsHTML(list, attr, pressedFn) {
+  return list.map(function (s) { return '<button type="button" class="chip" ' + attr + '="' + esc(s) + '" aria-pressed="' + pressedFn(s) + '">' + esc(s) + '</button>'; }).join('');
+}
+function drawChips() {
+  $('fstyles').innerHTML = chipsHTML(STYLES, 'data-s', function (s) { return F.styles.indexOf(s) >= 0; });
+  $('hchips').innerHTML = chipsHTML(STYLES, 'data-h', function (s) { return F.styles.indexOf(s) >= 0; });
+}
+function toggleStyle(s) { var i = F.styles.indexOf(s); if (i >= 0) F.styles.splice(i, 1); else F.styles.push(s); drawChips(); render(); }
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-s],[data-h]'); if (!b) return;
+  toggleStyle(b.dataset.s || b.dataset.h);
+  if (b.dataset.h) $('catalog').scrollIntoView();
+});
+function render() {
+  $('fpv').textContent = fm(F.price);
+  var q = F.q.trim().toLowerCase();
+  var list = A.filter(function (a) {
+    return (!F.styles.length || F.styles.indexOf(a.style) >= 0) && a.price <= F.price && a.days <= F.days && a.rate >= F.rate &&
+      (!q || (a.name + ' ' + a.style + ' ' + a.bio).toLowerCase().indexOf(q) >= 0);
+  });
+  list.sort(function (x, y) {
+    if (F.sort === 'pa') return x.price - y.price; if (F.sort === 'pd') return y.price - x.price; if (F.sort === 'rt') return y.rate - x.rate;
+    return (y.boost - x.boost) || (y.rate - x.rate);
+  });
+  $('cnt').textContent = 'Найдено: ' + list.length + ' из ' + A.length;
+  $('grid').innerHTML = list.length ? list.map(function (a) {
+    return '<button class="card" data-id="' + a.id + '" aria-label="Открыть профиль: ' + esc(a.name) + '"><div class="art">' + art(a.id * 3, a.style) + '<img src="' + a.id + '.jpg" alt="" data-ld>' + (a.boost ? '<span class="boost">Продвигается</span>' : '') + '</div>' +
+      '<div class="cb"><div class="nm"><span>' + esc(a.name) + '</span><span class="rate">' + rt(a.rate) + ' <small>(' + a.n + ')</small></span></div>' +
+      '<span class="tag">' + esc(a.style) + '</span><div class="meta"><span>от <b>' + fm(a.price) + '</b></span><span>от ' + a.days + ' дн.</span></div></div></button>';
+  }).join('') : '<div class="empty"><b>Никого не нашли</b><br>Попробуй увеличить бюджет или срок.<br><br><button class="btn alt sm" id="er" type="button">Сбросить фильтры</button></div>';
+  bindImgs($('grid'));
+  var er = $('er'); if (er) er.onclick = reset;
+}
+function reset() { F = { q: '', styles: [], price: 15000, days: 99, rate: 0, sort: 'rec' }; $('fq').value = ''; $('hq').value = ''; $('fp').value = 15000; $('fd').value = 99; $('fr').value = 0; $('fs').value = 'rec'; drawChips(); render(); }
+$('fq').oninput = function () { F.q = this.value; $('hq').value = this.value; render(); };
+$('fp').oninput = function () { F.price = +this.value; render(); };
+$('fd').onchange = function () { F.days = +this.value; render(); };
+$('fr').onchange = function () { F.rate = +this.value; render(); };
+$('fs').onchange = function () { F.sort = this.value; render(); };
+$('freset').onclick = reset;
+$('hs').onsubmit = function (e) { e.preventDefault(); F.q = $('hq').value; $('fq').value = F.q; render(); $('catalog').scrollIntoView(); };
+$('grid').addEventListener('click', function (e) { var c = e.target.closest('.card'); if (c) openProfile(+c.dataset.id); });
+
+/* ---------- Окно ---------- */
+var last = null;
+function openModal(html) { last = document.activeElement; $('dc').innerHTML = html; $('ov').hidden = false; document.body.style.overflow = 'hidden'; bindImgs($('dc')); $('xx').focus(); }
+function closeModal() { $('ov').hidden = true; document.body.style.overflow = ''; if (last && last.focus) last.focus(); }
+$('xx').onclick = closeModal;
+$('ov').addEventListener('mousedown', function (e) { if (e.target === $('ov')) closeModal(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('ov').hidden) closeModal(); });
+
+function openProfile(id) {
+  var a = A.filter(function (x) { return x.id === id; })[0];
+  openModal('<div class="prof">' + artBox(a, true) + '<div style="display:grid;gap:8px;align-content:start"><h2 id="dt" style="font-size:24px">' + esc(a.name) + '</h2>' +
+    '<div class="row" style="align-items:center"><span class="tag">' + esc(a.style) + '</span><span class="rate">' + rt(a.rate) + ' <small>(' + a.n + ' отзывов, пример)</small></span></div>' +
+    '<p style="margin:0;color:var(--muted)">' + esc(a.bio) + '</p><p style="margin:0;font-size:14px;color:var(--mint);font-weight:800">Портфолио прошло ручную модерацию</p></div></div>' +
+    '<div class="port">' + artBox(a, false) + '<div class="art">' + art(a.id * 3 + 2, a.style) + '</div><div class="art">' + art(a.id * 3 + 5, a.style) + '</div></div>' +
+    '<div class="rev"><b style="color:var(--ink)">Отзывы (пример)</b>' + a.rev.map(function (v) { return '<div>★★★★★ <q>' + esc(v[1]) + '</q> — ' + esc(v[0]) + '</div>'; }).join('') + '</div>' +
+    '<button class="btn" id="go">Заказать у ' + esc(a.name) + '</button>');
+  $('go').onclick = function () { order(a); };
+}
+
+/* ---------- Заказ с безопасной сделкой ---------- */
+function order(a, sel) {
+  sel = sel || 0;
+  var s = { svc: sel, step: 'brief', rating: 0 };
+  function bill() {
+    var p = a.svc[s.svc].p, fee = Math.round(p * .03), com = Math.round(p * .07);
+    return { p: p, fee: fee, com: com, pay: p + fee, get: p - com, us: com + fee };
+  }
+  function tl() {
+    var ix = { brief: -1, pay: -1, hold: 0, work: 1, review: 2, done: 3, dispute: 2 }[s.step];
+    return '<div class="tl">' + ['Деньги заморожены', 'Работа в процессе', 'Работа сдана', 'Выплата художнику'].map(function (t, i) { return '<div class="' + (i < ix || s.step === 'done' ? 'ok' : (i === ix ? 'on' : '')) + '">' + t + '</div>'; }).join('') + '</div>';
+  }
+  function draw() {
+    var b = bill(), h = '<h2 id="dt" style="font-size:22px;padding-right:36px">Заказ у художника: ' + esc(a.name) + '</h2>';
+    if (s.step === 'brief') {
+      h += '<div class="svc">' + a.svc.map(function (v, i) { return '<label><input type="radio" name="sv" value="' + i + '"' + (i === s.svc ? ' checked' : '') + '><span>' + esc(v.n) + '<small>срок до ' + v.d + ' дн.</small></span><b>' + fm(v.p) + '</b></label>'; }).join('') + '</div>' +
+        '<label style="font-weight:800;font-size:14px;color:var(--muted);display:grid;gap:4px">Что нужно нарисовать<textarea id="brief" placeholder="Опиши идею, цвета, где будет использоваться"></textarea></label>' +
+        '<div class="row"><button class="btn" id="n1">К оплате</button><button class="btn alt" id="b0">Назад к профилю</button></div>';
+    } else if (s.step === 'pay') {
+      h += '<div class="bill"><div><span>' + esc(a.svc[s.svc].n) + '</span><span>' + fm(b.p) + '</span></div><div><span>Сервисный сбор 3%</span><span>' + fm(b.fee) + '</span></div><div class="t"><span>К оплате</span><span>' + fm(b.pay) + '</span></div></div>' +
+        '<p class="note">Деньги не уйдут художнику сразу. Они будут заморожены на безопасном счёте, пока вы не примете работу.</p>' +
+        '<div class="row"><button class="btn coral" id="n2">Оплатить (демо)</button><button class="btn alt" id="b1">Назад</button></div>';
+    } else if (s.step === 'hold') {
+      h += tl() + '<p class="note">Оплата ' + fm(b.pay) + ' заморожена. Художник начал работу.</p><p style="margin:0;color:var(--muted)">В демо мы ускорим время: нажми кнопку, чтобы художник сдал работу.</p><div class="row"><button class="btn" id="n3">Перемотать: художник сдал работу</button></div>';
+    } else if (s.step === 'review' || s.step === 'dispute') {
+      h += tl() + '<div class="port" style="grid-template-columns:minmax(0,320px)">' + '<div class="art" style="aspect-ratio:4/3;border-radius:14px;overflow:hidden">' + art(a.id * 3 + 4, a.style) + '</div></div>';
+      if (s.step === 'review') h += '<p style="margin:0;color:var(--muted)">Проверь работу. Если всё хорошо, прими её, и деньги уйдут художнику.</p><div class="row"><button class="btn" id="n4">Принять и выплатить</button><button class="btn alt" id="dsp">Открыть спор</button></div>';
+      else h += '<p class="note warn">Спор открыт. Выплата приостановлена. Администратор платформы изучит переписку и работу и примет решение вручную. Деньги остаются замороженными до решения.</p><div class="row"><button class="btn alt" id="b3">Вернуться к приёмке</button></div>';
+    } else if (s.step === 'done') {
+      h += tl() + '<p class="note">Сделка завершена. Деньги переведены художнику.</p><div class="bill"><div><span>Заказчик заплатил</span><span>' + fm(b.pay) + '</span></div><div><span>Художник получил (цена минус 7%)</span><span>' + fm(b.get) + '</span></div><div class="t"><span>Заработала платформа (7% и 3%)</span><span>' + fm(b.us) + '</span></div></div>' +
+        '<div><b>Оцени работу</b><div class="stars" id="stars">' + [1, 2, 3, 4, 5].map(function (i) { return '<button type="button" data-r="' + i + '" class="' + (i <= s.rating ? 'on' : '') + '" aria-label="' + i + ' из 5">★</button>'; }).join('') + '</div></div>' +
+        '<div class="row"><button class="btn" id="cl">Готово</button></div>';
+    }
+    $('dc').innerHTML = h;
+    var g = function (id, fn) { var e = $(id); if (e) e.onclick = fn; };
+    $('dc').querySelectorAll('input[name=sv]').forEach(function (r) { r.onchange = function () { s.svc = +r.value; }; });
+    g('n1', function () { s.step = 'pay'; draw(); }); g('b0', function () { openProfile(a.id); }); g('b1', function () { s.step = 'brief'; draw(); });
+    g('n2', function () { s.step = 'hold'; draw(); }); g('n3', function () { s.step = 'review'; draw(); });
+    g('n4', function () { s.step = 'done'; draw(); }); g('dsp', function () { s.step = 'dispute'; draw(); }); g('b3', function () { s.step = 'review'; draw(); });
+    g('cl', function () { closeModal(); toast(s.rating ? 'Спасибо за оценку: ' + s.rating + ' из 5' : 'Сделка завершена'); });
+    var st = $('stars'); if (st) st.querySelectorAll('button').forEach(function (bt) { bt.onclick = function () { s.rating = +bt.dataset.r; st.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', +x.dataset.r <= s.rating); }); }; });
+  }
+  $('dc').scrollTop = 0; draw(); var d = document.querySelector('.dlg'); if (d) d.scrollTop = 0;
+}
+
+/* ---------- Калькулятор ---------- */
+function calc() {
+  var p = Math.max(0, +$('cp').value || 0), us = p * .93, ot = p * .8;
+  $('cmp').innerHTML = '<div class="r us"><span>Арт-Поле, комиссия 7%<small>Заказчик платит ' + fm(p * 1.03) + '</small></span><span>' + fm(us) + '</span></div>' +
+    '<div class="r"><span>Площадки с комиссией до 20%<small>Fiverr, Kwork и подобные</small></span><span>' + fm(ot) + '</span></div>';
+  $('gain').textContent = p ? 'С каждого такого заказа у тебя остаётся на ' + fm(us - ot) + ' больше.' : '';
+}
+$('cp').oninput = calc;
+$('rs').innerHTML = STYLES.map(function (s) { return '<option>' + s + '</option>'; }).join('');
+$('reg').onsubmit = function (e) { e.preventDefault(); toast('Заявка принята. Мы проверим портфолио вручную и напишем вам.'); this.reset(); };
+
+drawChips(); render(); calc();
+})();
+</script>
+</body>
+</html>
